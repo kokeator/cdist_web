@@ -10,7 +10,7 @@ app = Flask(__name__)
 CORS(app)
 
 # API Key definida para operaciones protegidas (crear, editar, eliminar)
-    API_KEY = os.getenv("API_KEY", "secreto_super_seguro_123")
+API_KEY = os.getenv("API_KEY", "secreto_super_seguro_123")
 
 # Configuración directa de PostgreSQL
 DB_CONFIG = {
