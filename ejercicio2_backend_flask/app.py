@@ -10,15 +10,15 @@ app = Flask(__name__)
 CORS(app)
 
 # API Key definida para operaciones protegidas (crear, editar, eliminar)
-API_KEY = os.getenv("API_KEY", "secreto_super_seguro_123")
+    API_KEY = os.getenv("API_KEY", "secreto_super_seguro_123")
 
 # Configuración directa de PostgreSQL
 DB_CONFIG = {
-    "dbname": "distribuida_db",
-    "user": "postgres",
-    "password": "duhengxiao2006",  
-    "host": "localhost",
-    "port": 5432                     
+    "dbname": os.getenv("DB_NAME", "distribuida_db"),
+    "user": os.getenv("DB_USER", "postgres"),
+    "password": os.getenv("DB_PASSWORD"),
+    "host": os.getenv("DB_HOST", "localhost"),
+    "port": int(os.getenv("DB_PORT", "5432"))
 }
 
 def get_db_connection():
