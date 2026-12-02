@@ -4,13 +4,19 @@ from psycopg.rows import dict_row
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from functools import wraps
+import hmac
 
 app = Flask(__name__)
 # Habilita CORS para permitir peticiones desde Vue
 CORS(app)
 
 # API Key definida para operaciones protegidas (crear, editar, eliminar)
-API_KEY = os.getenv("API_KEY", "secreto_super_seguro_123")
+API_KEY = os.getenv("API_KEY")
+
+if not API_KEY:
+    raise RuntimeError(
+        "Error: debes configurar la variable de entorno API_KEY."
+    )
 
 # Configuración directa de PostgreSQL
 DB_CONFIG = {
@@ -30,7 +36,7 @@ def require_api_key(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         token = request.headers.get("X-API-Key")
-        if not token or token != API_KEY:
+        if not token or not hmac.compare_digest(token, API_KEY):
             return jsonify({
                 "error": "Acceso no autorizado: X-API-Key ausente o no válida"
             }), 401
