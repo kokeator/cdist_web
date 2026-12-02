@@ -33,7 +33,8 @@ PostgreSQL se instaló de forma local. Pasos seguidos:
    psql -U postgres -h localhost -d distribuida_db -c "SELECT id, title, genre, platform, rating FROM games ORDER BY id;"
    ```
 
-La conexión se configura en el diccionario `DB_CONFIG` de `2-ejercicio2_backend_flask/app.py` (usuario, contraseña, host y puerto). Si la contraseña de PostgreSQL es distinta, hay que cambiarla ahí.
+La conexión se configura mediante variables de entorno: `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` y `DB_PORT`. 
+Estas variables permiten configurar la conexión sin incluir credenciales directamente en el código fuente.
 
 ## 2. ejercicio2_backend_flask (Flask)
 
@@ -54,6 +55,7 @@ El servidor queda en `http://localhost:5000`.
 |---|---|---|
 | GET | `/api/games` | Público |
 | GET | `/api/games/<id>` | Público |
+| GET | `/api/auth/verify` | Requiere API Key |
 | POST | `/api/games` | Requiere API Key |
 | PUT | `/api/games/<id>` | Requiere API Key |
 | DELETE | `/api/games/<id>` | Requiere API Key |
@@ -65,6 +67,7 @@ Campos de un juego: `id`, `title`, `genre`, `platform`, `rating`, `image_url`.
 Con el servidor en marcha, en otra terminal (con el entorno virtual activado):
 
 ```bash
+$env:API_KEY="TU_CLAVE"
 python test_api.py
 ```
 
@@ -92,7 +95,7 @@ npm install
 npm run dev
 ```
 
-Se abre en `http://localhost:5173`. La URL del ejercicio2_backend_flask es `http://localhost:5000` por defecto (se puede cambiar con la variable `VITE_API_URL`).
+En el despliegue, `VITE_API_URL` contiene la URL pública del backend Flask. En Render, el backend y el frontend se despliegan como servicios independientes.
 
 Qué cambia respecto a la P1B:
 
@@ -103,11 +106,13 @@ Qué cambia respecto a la P1B:
 
 ## Mecanismo de autenticación: API Key
 
-- **Lectura (GET)**: pública, sin credenciales.
-- **Escritura (POST, PUT, DELETE)**: requiere la cabecera HTTP `X-API-Key` con la clave configurada en el servidor. Un decorador (`require_api_key`) en `app.py` la comprueba y devuelve `401` si falta o es incorrecta.
-- La clave se define con la variable de entorno `API_KEY`. Si no existe, se usa un valor por defecto de desarrollo: `secreto_super_seguro_123`.
-- **En el frontend**: el usuario escribe la clave en la barra superior. Antes de activar el "modo administrador", la aplicación comprueba con el ejercicio2_backend_flask que la clave es válida (con un `DELETE` sobre el id 0, que no existe: responde 404 si la clave es válida y 401 si no, y no modifica datos). La clave se guarda en `sessionStorage` (se borra al cerrar la pestaña) y un interceptor de Axios la añade a las peticiones de escritura. Los botones de añadir, editar y eliminar solo aparecen en modo administrador.
-- **Limitación**: una clave compartida identifica a quien la conoce, no a usuarios individuales. En una aplicación real se usaría JWT o sesiones con usuarios y contraseñas cifradas, y HTTPS.
+- **Lectura (GET):** los endpoints de consulta son públicos y no requieren credenciales.
+- **Escritura (POST, PUT, DELETE):** requiere la cabecera HTTP `X-API-Key` con la clave configurada en el servidor.
+- **Configuración:** la clave se obtiene exclusivamente mediante la variable de entorno `API_KEY`. No existe una clave predeterminada. El servidor no inicia si esta variable no está configurada.
+- **Verificación:** el endpoint `GET /api/auth/verify` permite comprobar si una API Key es válida. Devuelve HTTP 200 si es correcta y HTTP 401 si no lo es.
+- **En el frontend:** el usuario introduce la clave en la aplicación. Esta se guarda temporalmente en `sessionStorage` y Axios la añade automáticamente a las peticiones de escritura.
+- **CORS:** los orígenes autorizados se configuran mediante la variable de entorno `FRONTEND_ORIGINS`, permitiendo restringir las peticiones al frontend desplegado.
+- **Limitaciones:** se utiliza una API Key compartida, que no identifica usuarios individualmente. En una aplicación real se podría implementar autenticación mediante usuarios y contraseñas, sesiones o JWT, junto con HTTPS.
 
 ## Subida de imágenes: soluciones planteadas
 

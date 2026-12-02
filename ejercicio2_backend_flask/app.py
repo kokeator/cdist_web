@@ -8,7 +8,23 @@ import hmac
 
 app = Flask(__name__)
 # Habilita CORS para permitir peticiones desde Vue
-CORS(app)
+FRONTEND_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv(
+        "FRONTEND_ORIGINS",
+        "http://localhost:5173"
+    ).split(",")
+    if origin.strip()
+]
+
+CORS(
+    app,
+    resources={
+        r"/api/*": {
+            "origins": FRONTEND_ORIGINS
+        }
+    }
+)
 
 # API Key definida para operaciones protegidas (crear, editar, eliminar)
 API_KEY = os.getenv("API_KEY")
@@ -79,6 +95,10 @@ def get_game(game_id):
 # -------------------------------------------------------------
 @app.route("/api/games", methods=["POST"])
 @require_api_key
+@app.route("/api/auth/verify", methods=["GET"])
+@require_api_key
+def verify_api_key():
+    return jsonify({"valid": True}), 200
 def create_game():
     data = request.get_json()
     if not data or not data.get("title") or not data.get("genre"):
@@ -161,4 +181,4 @@ def delete_game(game_id):
         return jsonify({"error": f"Error al eliminar juego: {str(e)}"}), 500
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=False)

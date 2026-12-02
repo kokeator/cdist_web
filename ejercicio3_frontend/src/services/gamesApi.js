@@ -21,11 +21,18 @@ export const apiKey = {
 // Comprueba si una API Key es válida sin modificar nada en la BBDD:
 // un DELETE sobre el id 0 (que no existe) devuelve 404 con clave válida y 401 con clave incorrecta.
 export async function verifyKey(key) {
-  const res = await http.delete('/games/0', {
-    headers: { 'X-API-Key': key },
-    validateStatus: () => true,
-  })
-  return res.status !== 401
+  if (!key) return false
+
+  try {
+    const res = await http.get('/auth/verify', {
+      headers: { 'X-API-Key': key },
+      validateStatus: () => true,
+    })
+
+    return res.status === 200
+  } catch {
+    return false
+  }
 }
 
 export const gamesApi = {

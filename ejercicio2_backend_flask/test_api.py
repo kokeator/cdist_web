@@ -1,8 +1,12 @@
 import unittest
 import requests
+import os
 
 BASE_URL = "http://localhost:5000/api/games"
-API_KEY = "secreto_super_seguro_123"
+API_KEY = os.getenv("API_KEY")
+
+if not API_KEY:
+    raise RuntimeError("Debes configurar API_KEY para ejecutar los tests.")
 HEADERS = {
     "X-API-Key": API_KEY,
     "Content-Type": "application/json"
