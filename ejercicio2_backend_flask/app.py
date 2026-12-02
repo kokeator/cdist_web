@@ -93,12 +93,15 @@ def get_game(game_id):
 # -------------------------------------------------------------
 # 3. AÑADIR JUEGO (Protegido por API Key)
 # -------------------------------------------------------------
-@app.route("/api/games", methods=["POST"])
-@require_api_key
 @app.route("/api/auth/verify", methods=["GET"])
 @require_api_key
 def verify_api_key():
     return jsonify({"valid": True}), 200
+
+
+@app.route("/api/games", methods=["POST"])
+@require_api_key
+
 def create_game():
     data = request.get_json()
     if not data or not data.get("title") or not data.get("genre"):
